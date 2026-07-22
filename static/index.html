@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexaScribe AI | NotebookLM Studio & RAG Engine</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">N</div>
+      <div class="brand-title">NexaScribe Studio</div>
+    </div>
+
+    <div class="channel-bar">
+      <i class="fa-brands fa-youtube" style="color: #FF0000; font-size: 1.1rem;"></i>
+      <input type="text" id="channelInput" class="channel-input" placeholder="Enter YouTube Channel URL or @Handle (e.g. https://www.youtube.com/@AdashPodcast)">
+      <button class="btn-ingest" id="btnIngest">
+        <i class="fa-solid fa-cloud-arrow-down"></i> Ingest Channel
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-icon" id="btnSettings" title="Settings & API Key">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Left Sidebar: Sources Panel -->
+    <aside class="panel">
+      <div class="panel-header">
+        <span class="panel-title"><i class="fa-solid fa-folder-open"></i> Sources</span>
+        <span class="badge" id="sourceCountBadge">0 Sources</span>
+      </div>
+      <div class="sources-list" id="sourcesList">
+        <div style="text-align: center; color: var(--text-dim); padding: 40px 20px;">
+          <i class="fa-solid fa-cloud-sun" style="font-size: 2rem; margin-bottom: 12px;"></i>
+          <p style="font-size: 0.85rem;">No channel sources loaded yet. Enter a YouTube URL above to extract transcripts.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Workspace: RAG Chat Studio -->
+    <section class="chat-workspace">
+      <div class="chat-history" id="chatHistory">
+        <!-- Assistant Welcome Message -->
+        <div class="message-bubble msg-assistant">
+          <h3>👋 Welcome to NexaScribe Knowledge Studio</h3>
+          <p>This is your AI-powered notebook for YouTube channel transcripts. Ask any question about the podcast, generate key takeaways, or synthesize topics across videos.</p>
+          <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
+            <span class="citation-chip" onclick="quickQuery('What are the main topics discussed in this channel?')">💡 Main Channel Topics</span>
+            <span class="citation-chip" onclick="quickQuery('What do the hosts say about Artificial Intelligence and AGI?')">🤖 AGI & AI Insights</span>
+            <span class="citation-chip" onclick="quickQuery('List key software engineering recommendations from the videos.')">💻 Software Trends</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div class="chat-input-area">
+        <div class="input-box">
+          <textarea id="chatInput" class="chat-textarea" placeholder="Ask a question across all ingested transcripts..." rows="1"></textarea>
+          <button class="btn-send" id="btnSend">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: AI Studio Tools & Notes -->
+    <aside class="panel panel-right">
+      <div class="panel-header">
+        <span class="panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Studio Tools</span>
+      </div>
+      <div class="studio-tools">
+        <div class="studio-card" onclick="triggerStudio('summary')">
+          <div class="studio-card-icon" style="color: var(--primary);"><i class="fa-solid fa-file-contract"></i></div>
+          <div class="studio-card-title">Executive Summary</div>
+          <div class="studio-card-desc">Overview of channel themes</div>
+        </div>
+
+        <div class="studio-card" onclick="triggerStudio('takeaways')">
+          <div class="studio-card-icon" style="color: var(--accent-cyan);"><i class="fa-solid fa-list-check"></i></div>
+          <div class="studio-card-title">Key Takeaways</div>
+          <div class="studio-card-desc">Top actionable insights</div>
+        </div>
+
+        <div class="studio-card" onclick="triggerStudio('guide')">
+          <div class="studio-card-icon" style="color: var(--accent-purple);"><i class="fa-solid fa-book-open"></i></div>
+          <div class="studio-card-title">Study Guide</div>
+          <div class="studio-card-desc">Concepts & terms list</div>
+        </div>
+
+        <div class="studio-card" onclick="triggerStudio('faq')">
+          <div class="studio-card-icon" style="color: #F59E0B;"><i class="fa-solid fa-circle-question"></i></div>
+          <div class="studio-card-title">Channel FAQ</div>
+          <div class="studio-card-desc">5 common questions</div>
+        </div>
+      </div>
+
+      <div class="panel-header" style="border-top: 1px solid var(--border-glass);">
+        <span class="panel-title"><i class="fa-solid fa-cubes"></i> RAG Status</span>
+      </div>
+      <div style="padding: 16px; font-size: 0.85rem; color: var(--text-muted);" id="ragStatsBox">
+        <p><strong>Status:</strong> Ready</p>
+        <p><strong>Total Chunks:</strong> <span id="statChunks">0</span></p>
+        <p><strong>Total Words:</strong> <span id="statWords">0</span></p>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-title">⚙️ API Settings</div>
+      <div class="form-group">
+        <label class="form-label">Gemini / OpenAI API Key (Optional)</label>
+        <input type="password" id="apiKeyInput" class="form-input" placeholder="AI_API_KEY...">
+        <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">If omitted, NexaScribe will use the built-in high-quality Extractive RAG synthesizer.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
