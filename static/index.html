@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,14 +21,14 @@
 
     <div class="channel-bar">
       <i class="fa-brands fa-youtube" style="color: #FF0000; font-size: 1.1rem;"></i>
-      <input type="text" id="channelInput" class="channel-input" placeholder="Enter YouTube Channel URL or @Handle (e.g. https://www.youtube.com/@AdashPodcast)">
+      <input type="text" id="channelInput" class="channel-input" placeholder="YouTube Kanal URL veya @KanalAdı girin (Örn: https://www.youtube.com/@AdashPodcast)">
       <button class="btn-ingest" id="btnIngest">
-        <i class="fa-solid fa-cloud-arrow-down"></i> Ingest Channel
+        <i class="fa-solid fa-cloud-arrow-down"></i> Kanali Tara
       </button>
     </div>
 
     <div class="header-actions">
-      <button class="btn-icon" id="btnSettings" title="Settings & API Key">
+      <button class="btn-icon" id="btnSettings" title="Ayarlar & API Key">
         <i class="fa-solid fa-gear"></i>
       </button>
     </div>
@@ -40,13 +40,13 @@
     <!-- Left Sidebar: Sources Panel -->
     <aside class="panel">
       <div class="panel-header">
-        <span class="panel-title"><i class="fa-solid fa-folder-open"></i> Sources</span>
-        <span class="badge" id="sourceCountBadge">0 Sources</span>
+        <span class="panel-title"><i class="fa-solid fa-folder-open"></i> Kaynaklar (Transkriptler)</span>
+        <span class="badge" id="sourceCountBadge">0 Kaynak</span>
       </div>
       <div class="sources-list" id="sourcesList">
         <div style="text-align: center; color: var(--text-dim); padding: 40px 20px;">
           <i class="fa-solid fa-cloud-sun" style="font-size: 2rem; margin-bottom: 12px;"></i>
-          <p style="font-size: 0.85rem;">No channel sources loaded yet. Enter a YouTube URL above to extract transcripts.</p>
+          <p style="font-size: 0.85rem;">Henüz kanal kaynağı yüklenmedi. Yukarıdan bir YouTube URL'si girerek taratın.</p>
         </div>
       </div>
     </aside>
@@ -56,12 +56,12 @@
       <div class="chat-history" id="chatHistory">
         <!-- Assistant Welcome Message -->
         <div class="message-bubble msg-assistant">
-          <h3>👋 Welcome to NexaScribe Knowledge Studio</h3>
-          <p>This is your AI-powered notebook for YouTube channel transcripts. Ask any question about the podcast, generate key takeaways, or synthesize topics across videos.</p>
+          <h3>👋 NexaScribe Knowledge Studio'ya Hoş Geldiniz</h3>
+          <p>Bu stüdyo, YouTube kanal transkriptleriniz için özel olarak geliştirilmiş NotebookLM tarzı anlamsal RAG arama motorudur. Kanal hakkında soru sorabilir, özet çıkarabilir veya konuları analiz edebilirsiniz.</p>
           <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
-            <span class="citation-chip" onclick="quickQuery('What are the main topics discussed in this channel?')">💡 Main Channel Topics</span>
-            <span class="citation-chip" onclick="quickQuery('What do the hosts say about Artificial Intelligence and AGI?')">🤖 AGI & AI Insights</span>
-            <span class="citation-chip" onclick="quickQuery('List key software engineering recommendations from the videos.')">💻 Software Trends</span>
+            <span class="citation-chip" onclick="quickQuery('En iyi AI araçları ve modelleri nelerdir?')">🛠️ En İyi AI Araçları</span>
+            <span class="citation-chip" onclick="quickQuery('AGI ve Dünya Modelleri hakkında ne konuşuldu?')">🤖 AGI & Dünya Modelleri</span>
+            <span class="citation-chip" onclick="quickQuery('Yazılım ve AI Ajanları hakkında öne çıkan fikirler nelerdir?')">💻 AI Ajanları & Yazılım</span>
           </div>
         </div>
       </div>
@@ -69,7 +69,7 @@
       <!-- Chat Input Bar -->
       <div class="chat-input-area">
         <div class="input-box">
-          <textarea id="chatInput" class="chat-textarea" placeholder="Ask a question across all ingested transcripts..." rows="1"></textarea>
+          <textarea id="chatInput" class="chat-textarea" placeholder="Tüm transkriptler üzerinde soru sorun..." rows="1"></textarea>
           <button class="btn-send" id="btnSend">
             <i class="fa-solid fa-paper-plane"></i>
           </button>
@@ -80,41 +80,47 @@
     <!-- Right Sidebar: AI Studio Tools & Notes -->
     <aside class="panel panel-right">
       <div class="panel-header">
-        <span class="panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Studio Tools</span>
+        <span class="panel-title"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Stüdyo Araçları</span>
       </div>
       <div class="studio-tools">
         <div class="studio-card" onclick="triggerStudio('summary')">
           <div class="studio-card-icon" style="color: var(--primary);"><i class="fa-solid fa-file-contract"></i></div>
-          <div class="studio-card-title">Executive Summary</div>
-          <div class="studio-card-desc">Overview of channel themes</div>
+          <div class="studio-card-title">Yönetici Özeti</div>
+          <div class="studio-card-desc">Ana temaların özeti</div>
         </div>
 
         <div class="studio-card" onclick="triggerStudio('takeaways')">
           <div class="studio-card-icon" style="color: var(--accent-cyan);"><i class="fa-solid fa-list-check"></i></div>
-          <div class="studio-card-title">Key Takeaways</div>
-          <div class="studio-card-desc">Top actionable insights</div>
+          <div class="studio-card-title">Önemli Çıkarımlar</div>
+          <div class="studio-card-desc">Kritik 10 kilit nokta</div>
+        </div>
+
+        <div class="studio-card" onclick="triggerStudio('audio_overview')">
+          <div class="studio-card-icon" style="color: #EC4899;"><i class="fa-solid fa-podcast"></i></div>
+          <div class="studio-card-title">Audio Overview</div>
+          <div class="studio-card-desc">İki sunuculu ses senaryosu</div>
         </div>
 
         <div class="studio-card" onclick="triggerStudio('guide')">
           <div class="studio-card-icon" style="color: var(--accent-purple);"><i class="fa-solid fa-book-open"></i></div>
-          <div class="studio-card-title">Study Guide</div>
-          <div class="studio-card-desc">Concepts & terms list</div>
+          <div class="studio-card-title">Çalışma Rehberi</div>
+          <div class="studio-card-desc">Kavramlar ve terimler</div>
         </div>
 
-        <div class="studio-card" onclick="triggerStudio('faq')">
+        <div class="studio-card" onclick="triggerStudio('faq')" style="grid-column: span 2;">
           <div class="studio-card-icon" style="color: #F59E0B;"><i class="fa-solid fa-circle-question"></i></div>
-          <div class="studio-card-title">Channel FAQ</div>
-          <div class="studio-card-desc">5 common questions</div>
+          <div class="studio-card-title">Kanal SSS (FAQ)</div>
+          <div class="studio-card-desc">Sıkça sorulan 5 soru ve yanıtı</div>
         </div>
       </div>
 
       <div class="panel-header" style="border-top: 1px solid var(--border-glass);">
-        <span class="panel-title"><i class="fa-solid fa-cubes"></i> RAG Status</span>
+        <span class="panel-title"><i class="fa-solid fa-cubes"></i> RAG Durumu</span>
       </div>
       <div style="padding: 16px; font-size: 0.85rem; color: var(--text-muted);" id="ragStatsBox">
-        <p><strong>Status:</strong> Ready</p>
-        <p><strong>Total Chunks:</strong> <span id="statChunks">0</span></p>
-        <p><strong>Total Words:</strong> <span id="statWords">0</span></p>
+        <p><strong>Durum:</strong> <span style="color: #10B981;">Aktif & Hazır</span></p>
+        <p><strong>Toplam Vektör Chunks:</strong> <span id="statChunks">0</span></p>
+        <p><strong>Toplam Kelime Sayısı:</strong> <span id="statWords">0</span></p>
       </div>
     </aside>
 
@@ -123,14 +129,14 @@
   <!-- Settings Modal -->
   <div class="modal-overlay" id="settingsModal">
     <div class="modal">
-      <div class="modal-title">⚙️ API Settings</div>
+      <div class="modal-title">⚙️ API Ayarları</div>
       <div class="form-group">
-        <label class="form-label">Gemini / OpenAI API Key (Optional)</label>
+        <label class="form-label">Gemini / OpenAI API Anahtarı (Opsiyonel)</label>
         <input type="password" id="apiKeyInput" class="form-input" placeholder="AI_API_KEY...">
-        <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">If omitted, NexaScribe will use the built-in high-quality Extractive RAG synthesizer.</p>
+        <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">Boş bırakılırsa dahili hibrit RAG anlamsal arama motoru kullanılır.</p>
       </div>
       <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeModal()">Save & Close</button>
+        <button class="btn-secondary" onclick="closeModal()">Kaydet & Kapat</button>
       </div>
     </div>
   </div>
